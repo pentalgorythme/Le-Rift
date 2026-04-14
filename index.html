@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PENTA TACTIQUE — Le Rift</title>
+  <style>
+    :root {
+      --bg: #05030d;
+      --overlay: rgba(5, 3, 13, 0.38);
+      --shadow: rgba(0, 0, 0, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      font-family: Georgia, serif;
+    }
+
+    body {
+      position: relative;
+    }
+
+    .bg {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      z-index: 0;
+    }
+
+    .shade {
+      position: fixed;
+      inset: 0;
+      background:
+        radial-gradient(circle at center, rgba(255, 255, 255, 0.02), transparent 38%),
+        linear-gradient(180deg, rgba(10, 8, 24, 0.18) 0%, var(--overlay) 100%);
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    .shell {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: clamp(12px, 2vw, 24px) clamp(24px, 5vw, 56px) clamp(24px, 5vw, 56px);
+    }
+
+    .start-btn {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      cursor: pointer;
+      line-height: 0;
+      transition: transform 0.18s ease, filter 0.18s ease;
+      filter: drop-shadow(0 16px 26px var(--shadow));
+    }
+
+    .start-btn:hover {
+      transform: translateY(-3px) scale(1.03);
+      filter: drop-shadow(0 22px 34px rgba(0, 0, 0, 0.55));
+    }
+
+    .start-btn:active {
+      transform: translateY(-1px) scale(0.99);
+    }
+
+    .start-btn img {
+      display: block;
+      width: min(340px, 42vw);
+      min-width: 180px;
+      height: auto;
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .fallback-text {
+      position: absolute;
+      left: 50%;
+      bottom: 18px;
+      transform: translateX(-50%);
+      z-index: 2;
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 14px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      text-align: center;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.55);
+    }
+  </style>
+</head>
+<body>
+  <img
+    class="bg"
+    src="images/lobby.png"
+    alt="Lobby Penta Tactique"
+    onerror="this.onerror=null;this.src='images/entry.png';"
+  >
+  <div class="shade"></div>
+
+  <main class="shell">
+    <button class="start-btn" id="startBtn" type="button" aria-label="Démarrer Le Rift">
+      <img
+        src="images/play.png"
+        alt="Start"
+        onerror="this.outerHTML='<span style=&quot;display:inline-block;padding:18px 32px;border-radius:16px;background:rgba(10,8,24,0.88);color:#f3e7b1;font-size:28px;letter-spacing:0.12em;text-transform:uppercase;border:1px solid rgba(243,231,177,0.34)&quot;>Start</span>';"
+      >
+    </button>
+  </main>
+
+  <div class="fallback-text">Cliquez sur Play pour entrer dans le Rift</div>
+
+  <script>
+    function shouldUseMobileVersion() {
+      const ua = navigator.userAgent || "";
+      const coarsePointer = window.matchMedia("(pointer: coarse)").matches;
+      const narrowViewport = window.matchMedia("(max-width: 980px)").matches;
+      const touchPoints = navigator.maxTouchPoints || 0;
+      const mobileUA = /Android|iPhone|iPad|iPod|Mobile|Silk|Kindle|Opera Mini|IEMobile/i.test(ua);
+      return mobileUA || (coarsePointer && (narrowViewport || touchPoints > 1));
+    }
+
+    function getLaunchTarget() {
+      return shouldUseMobileVersion()
+        ? "MOBILE/index.html?welcome=1"
+        : "LE%20RIFT.html?welcome=1";
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      window.location.href = getLaunchTarget();
+    });
+  </script>
+</body>
+</html>

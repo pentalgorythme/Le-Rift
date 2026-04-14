@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PENTA TACTIC - PROP LAB</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700;900&family=Crimson+Text:wght@400;600&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --bg:#06040b;
+      --panel:#110f1b;
+      --panel-2:#171323;
+      --border:rgba(214,177,106,0.18);
+      --gold:#d6b16a;
+      --accent:#f6a24a;
+      --text:#f3ead9;
+      --muted:#a69a86;
+      --danger:#cf5d63;
+      --ok:#4ec98d;
+      --hero:#5ac8ff;
+      --mob:#ff7a55;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{
+      min-height:100%;
+      background:
+        radial-gradient(circle at 50% 12%, rgba(246,162,74,0.08), transparent 26%),
+        linear-gradient(180deg, #130f1b 0%, #06040b 100%);
+      color:var(--text);
+      font-family:'Crimson Text',serif;
+    }
+    body{
+      display:flex;
+      flex-direction:column;
+      gap:18px;
+      padding:22px;
+    }
+    .head{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:space-between;
+      gap:16px;
+      align-items:flex-end;
+    }
+    .title{
+      font-family:'Cinzel',serif;
+      font-size:clamp(28px,4vw,54px);
+      letter-spacing:0.08em;
+      text-transform:uppercase;
+      color:var(--accent);
+      text-shadow:0 0 28px rgba(246,162,74,0.18);
+    }
+    .sub{
+      max-width:860px;
+      color:rgba(243,234,217,0.74);
+      font-size:18px;
+      line-height:1.35;
+    }
+    .shell{
+      display:grid;
+      grid-template-columns:minmax(290px,360px) minmax(720px,1fr);
+      gap:18px;
+      align-items:start;
+    }
+    .panel{
+      background:linear-gradient(180deg, rgba(17,15,27,0.96), rgba(10,8,18,0.96));
+      border:1px solid var(--border);
+      border-radius:22px;
+      box-shadow:0 22px 60px rgba(0,0,0,0.28);
+      padding:16px;
+    }
+    .panel-title{
+      font-family:'Cinzel',serif;
+      font-size:12px;
+      text-transform:uppercase;
+      letter-spacing:0.16em;
+      color:var(--gold);
+      margin-bottom:12px;
+    }
+    .sidebar{
+      display:flex;
+      flex-direction:column;
+      gap:16px;
+      position:sticky;
+      top:16px;
+      max-height:calc(100vh - 44px);
+      overflow:auto;
+      padding-right:4px;
+    }
+    .stack{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+    }
+    .row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .hint{
+      color:rgba(243,234,217,0.66);
+      font-size:14px;
+      line-height:1.35;
+    }
+    .btn,
+    .file-btn{
+      appearance:none;
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.04);
+      color:var(--text);
+      border-radius:12px;
+      padding:10px 12px;
+      cursor:pointer;
+      font-family:'Cinzel',serif;
+      font-size:11px;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      transition:transform .15s ease, border-color .15s ease, background .15s ease;
+    }
+    .btn:hover,
+    .file-btn:hover{
+      transform:translateY(-1px);
+      border-color:rgba(214,177,106,0.32);
+      background:rgba(214,177,106,0.08);
+    }
+    .btn.active{
+      border-color:rgba(246,162,74,0.52);
+      background:rgba(246,162,74,0.14);
+      color:#ffd8b0;
+    }
+    .btn.danger{
+      border-color:rgba(207,93,99,0.24);
+      color:#ffd4d6;
+    }
+    .btn.danger:hover{
+      border-color:rgba(207,93,99,0.5);
+      background:rgba(207,93,99,0.12);
+    }
+    .field{
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+    }
+    .field label{
+      font-family:'Cinzel',serif;
+      font-size:10px;
+      letter-spacing:0.14em;
+      text-transform:uppercase;
+      color:rgba(243,234,217,0.64);
+    }
+    .field input,
+    .field select,
+    .field textarea{
+      width:100%;
+      border-radius:12px;
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(5,5,10,0.55);
+      color:var(--text);
+      padding:10px 12px;
+      font-family:inherit;
+      font-size:15px;
+    }
+    .field textarea{
+      min-height:120px;
+      resize:vertical;
+      font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size:12px;
+      line-height:1.45;
+    }
+    .check{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:rgba(243,234,217,0.82);
+      font-size:15px;
+    }
+    .check input{ accent-color:var(--gold); }
+    .palette{
+      display:grid;
+      grid-template-columns:repeat(2, minmax(0,1fr));
+      gap:8px;
+    }
+    .asset-btn{
+      border:1px solid rgba(255,255,255,0.08);
+      background:rgba(255,255,255,0.03);
+      border-radius:14px;
+      padding:8px;
+      cursor:pointer;
+      text-align:left;
+      color:var(--text);
+      transition:border-color .15s ease, background .15s ease, transform .15s ease;
+    }
+    .asset-btn:hover{
+      transform:translateY(-1px);
+      border-color:rgba(214,177,106,0.34);
+      background:rgba(214,177,106,0.06);
+    }
+    .asset-btn.active{
+      border-color:rgba(246,162,74,0.52);
+      background:rgba(246,162,74,0.12);
+    }
+    .asset-thumb{
+      width:100%;
+      aspect-ratio:1.35/1;
+      border-radius:10px;
+      background:rgba(255,255,255,0.04);
+      overflow:hidden;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      margin-bottom:8px;
+    }
+    .asset-thumb img{
+      max-width:100%;
+      max-height:100%;
+      object-fit:contain;
+      display:block;
+    }
+    .asset-name{
+      font-size:12px;
+      line-height:1.2;
+      color:rgba(243,234,217,0.86);
+    }
+    .stage{
+      display:flex;
+      flex-direction:column;
+      gap:14px;
+    }
+    .toolbar{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .status{
+      margin-left:auto;
+      color:rgba(243,234,217,0.68);
+      font-size:14px;
+      white-space:nowrap;
+    }
+    .viewport{
+      position:relative;
+      background:radial-gradient(circle at 50% 40%, rgba(246,162,74,0.04), transparent 36%), rgba(5,4,10,0.85);
+      border:1px solid var(--border);
+      border-radius:24px;
+      min-height:760px;
+      overflow:auto;
+      padding:16px;
+      box-shadow:inset 0 0 30px rgba(0,0,0,0.25);
+    }
+    .scene{
+      position:relative;
+      margin:0 auto;
+      line-height:0;
+      user-select:none;
+    }
+    .scene-bg{
+      position:absolute;
+      left:50%;
+      transform:translateX(-50%);
+      height:auto;
+      max-width:none;
+      pointer-events:none;
+      opacity:0.95;
+      z-index:0;
+    }
+    .grid-canvas{
+      position:absolute;
+      inset:0;
+      z-index:1;
+      cursor:crosshair;
+    }
+    .props-layer{
+      position:absolute;
+      inset:0;
+      z-index:2;
+      pointer-events:none;
+    }
+    .prop-node{
+      position:absolute;
+      transform:translate(-50%,-100%);
+      pointer-events:auto;
+      cursor:pointer;
+      appearance:none;
+      -webkit-appearance:none;
+      background:transparent;
+      border:none;
+      padding:0;
+      margin:0;
+      filter:drop-shadow(0 6px 12px rgba(0,0,0,0.25));
+    }
+    .prop-node img{
+      display:block;
+      width:auto;
+      height:100%;
+      object-fit:contain;
+      pointer-events:none;
+      user-select:none;
+      -webkit-user-drag:none;
+    }
+    .prop-node.selected{
+      outline:2px solid rgba(246,162,74,0.75);
+      outline-offset:4px;
+      border-radius:18px;
+      filter:drop-shadow(0 0 20px rgba(246,162,74,0.28));
+    }
+    .scene-note{
+      font-size:14px;
+      color:rgba(243,234,217,0.68);
+    }
+    .coord-badge{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:8px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,0.04);
+      border:1px solid rgba(255,255,255,0.06);
+      font-family:'Cinzel',serif;
+      font-size:11px;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+    }
+    .small{
+      font-size:13px;
+      color:rgba(243,234,217,0.58);
+    }
+    .file-input{
+      display:none;
+    }
+    @media (max-width: 1300px){
+      .shell{
+        grid-template-columns:1fr;
+      }
+      .sidebar{
+        position:relative;
+        top:0;
+        max-height:none;
+      }
+      .viewport{
+        min-height:620px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="head">
+    <div>
+      <div class="title">Prop Lab</div>
+      <div class="sub">Un atelier pour placer, déplacer et supprimer les props existants, peindre des zones de spawn héros et ennemis, puis exporter un JSON complet prêt à recoller dans la map.</div>
+    </div>
+    <div class="coord-badge" id="coordBadge">Aucune case</div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <section class="panel">
+        <div class="panel-title">Chargement</div>
+        <div class="stack">
+          <div class="row">
+            <button class="btn" id="loadDefaultBtn" type="button">Charger le Rift</button>
+            <label class="file-btn" for="mapFileInput">Importer JSON</label>
+            <input class="file-input" id="mapFileInput" type="file" accept=".json,application/json">
+          </div>
+          <div class="field">
+            <label for="bgPathInput">Background PNG</label>
+            <input id="bgPathInput" type="text" value="images/background.png">
+          </div>
+          <div class="field">
+            <label for="importTextarea">Coller un JSON de map</label>
+            <textarea id="importTextarea" placeholder="Colle ici la map complete si tu veux charger une autre scene."></textarea>
+          </div>
+          <div class="row">
+            <button class="btn" id="importJsonBtn" type="button">Importer le JSON colle</button>
+            <button class="btn" id="resetBtn" type="button">Revenir a la map chargee</button>
+          </div>
+          <div class="hint">Si le chargement direct ne marche pas en double-clic, le lab fonctionne aussi avec un fichier JSON importe ou colle.</div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Outils</div>
+        <div class="row">
+          <button class="btn active" id="toolSelectBtn" data-tool="select" type="button">Selection</button>
+          <button class="btn" id="toolAddBtn" data-tool="add" type="button">Ajouter prop</button>
+          <button class="btn" id="toolEraseBtn" data-tool="erase" type="button">Effacer</button>
+          <button class="btn" id="toolHeroBtn" data-tool="hero-spawn" type="button">Spawn heros</button>
+          <button class="btn" id="toolMobBtn" data-tool="mob-spawn" type="button">Spawn ennemis</button>
+        </div>
+        <div class="field">
+          <label for="zoomInput">Zoom scene</label>
+          <input id="zoomInput" type="range" min="60" max="180" value="100">
+        </div>
+        <div class="hint">Mode <strong>Selection</strong>: clique un prop pour le prendre, puis clique une autre case pour le déplacer. Mode <strong>Spawn héros</strong>: clique les cases à peindre en bleu. Mode <strong>Spawn ennemis</strong>: clique les cases à peindre en rouge.</div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Palette props</div>
+        <div class="palette" id="assetPalette"></div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Prop selectionne</div>
+        <div class="stack">
+          <div class="small" id="selectionInfo">Aucun prop sélectionné.</div>
+          <div class="field">
+            <label for="presetInput">Preset</label>
+            <input id="presetInput" type="text" value="">
+          </div>
+          <div class="field">
+            <label for="shapeSelect">Shape</label>
+            <select id="shapeSelect">
+              <option value="tree">tree</option>
+              <option value="rock">rock</option>
+              <option value="misc">misc</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="visualHInput">Visual H</label>
+            <input id="visualHInput" type="number" min="1" max="40" step="1" value="13">
+          </div>
+          <label class="check"><input id="blocksMoveInput" type="checkbox" checked> Bloque le déplacement</label>
+          <label class="check"><input id="blocksSightInput" type="checkbox" checked> Bloque la ligne de vue</label>
+          <label class="check"><input id="fadeBehindInput" type="checkbox" checked> Fade quand derrière</label>
+          <div class="row">
+            <button class="btn" id="duplicatePropBtn" type="button">Dupliquer</button>
+            <button class="btn danger" id="deletePropBtn" type="button">Supprimer</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-title">Export</div>
+        <div class="stack">
+          <div class="row">
+            <button class="btn" id="exportFullBtn" type="button">Exporter la map complete</button>
+            <button class="btn" id="copyExportBtn" type="button">Copier</button>
+          </div>
+          <div class="field">
+            <label for="exportTextarea">JSON exporté</label>
+            <textarea id="exportTextarea" placeholder="Le JSON exporte apparait ici."></textarea>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <main class="stage">
+      <div class="toolbar">
+        <div class="coord-badge" id="toolBadge">Selection</div>
+        <div class="coord-badge" id="mapBadge">Aucune map</div>
+        <div class="status" id="statusText">Charge la map, puis place tes props.</div>
+      </div>
+
+      <section class="viewport panel">
+        <div class="scene" id="scene">
+          <img class="scene-bg" id="sceneBg" alt="">
+          <canvas class="grid-canvas" id="gridCanvas"></canvas>
+          <div class="props-layer" id="propsLayer"></div>
+        </div>
+      </section>
+
+      <div class="scene-note">Le lab exporte une map complète mise à jour, avec les props déplacés et les zones de spawn recalculées. Les cases de spawn héros apparaissent en bleu, les cases de spawn ennemis en rouge.</div>
+    </main>
+  </div>
+
+  <script>
+    const DEFAULT_MAP_URL = "maps/rift_canyon_alpha.json";
+    const DEFAULT_BG_PATH = "images/background.png";
+    const STORAGE_KEY = "penta_prop_lab_state_v1";
+
+    const PROP_LIBRARY = [
+      { asset:"Tree E1_N.png", sprite:"Props/Tree E1_N.png", preset:"tree_oak", shape:"tree", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Tree E1_E.png", sprite:"Props/Tree E1_E.png", preset:"tree_oak", shape:"tree", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Tree E1_S.png", sprite:"Props/Tree E1_S.png", preset:"tree_oak", shape:"tree", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Tree E1_W.png", sprite:"Props/Tree E1_W.png", preset:"tree_oak", shape:"tree", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Tree E3_N.png", sprite:"Props/Tree E3_N.png", preset:"tree_oak", shape:"tree", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Tree E3_E.png", sprite:"Props/Tree E3_E.png", preset:"tree_oak", shape:"tree", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Tree E3_S.png", sprite:"Props/Tree E3_S.png", preset:"tree_oak", shape:"tree", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Tree E3_W.png", sprite:"Props/Tree E3_W.png", preset:"tree_oak", shape:"tree", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Stone A15_W.png", sprite:"Props/Stone A15_W.png", preset:"rock_large", shape:"rock", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Stone A10_N.png", sprite:"Props/Stone A10_N.png", preset:"rock_mid", shape:"rock", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Stone A11_S.png", sprite:"Props/Stone A11_S.png", preset:"rock_mid", shape:"rock", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Stone A16_E.png", sprite:"Props/Stone A16_E.png", preset:"rock_mid", shape:"rock", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true },
+      { asset:"Misc E5_N.png", sprite:"Props/Misc E5_N.png", preset:"misc", shape:"misc", visualH:13, blocksMove:true, blocksSight:false, fadeWhenBehind:true },
+      { asset:"Misc E8_W.png", sprite:"Props/Misc E8_W.png", preset:"misc", shape:"misc", visualH:13, blocksMove:true, blocksSight:false, fadeWhenBehind:true },
+      { asset:"Misc E11_E.png", sprite:"Props/Misc E11_E.png", preset:"misc", shape:"misc", visualH:13, blocksMove:true, blocksSight:false, fadeWhenBehind:true },
+      { asset:"water_rock.png", sprite:"images/water_rock.png", preset:"water_rock", shape:"rock", visualH:13, blocksMove:true, blocksSight:true, fadeWhenBehind:true }
+    ];
+
+    const scene = document.getElementById("scene");
+    const sceneBg = document.getElementById("sceneBg");
+    const gridCanvas = document.getElementById("gridCanvas");
+    const propsLayer = document.getElementById("propsLayer");
+    const coordBadge = document.getElementById("coordBadge");
+    const toolBadge = document.getElementById("toolBadge");
+    const mapBadge = document.getElementById("mapBadge");
+    const statusText = document.getElementById("statusText");
+    const assetPalette = document.getElementById("assetPalette");
+    const exportTextarea = document.getElementById("exportTextarea");
+    const importTextarea = document.getElementById("importTextarea");
+    const mapFileInput = document.getElementById("mapFileInput");
+    const bgPathInput = document.getElementById("bgPathInput");
+    const presetInput = document.getElementById("presetInput");
+    const shapeSelect = document.getElementById("shapeSelect");
+    const visualHInput = document.getElementById("visualHInput");
+    const blocksMoveInput = document.getElementById("blocksMoveInput");
+    const blocksSightInput = document.getElementById("blocksSightInput");
+    const fadeBehindInput = document.getElementById("fadeBehindInput");
+    const selectionInfo = document.getElementById("selectionInfo");
+    const zoomInput = document.getElementById("zoomInput");
+
+    const state = {
+      tool:"select",
+      zoom:1,
+      selectedAsset:PROP_LIBRARY[0],
+      mapName:"",
+      bgPath:DEFAULT_BG_PATH,
+      rawMap:null,
+      initialMap:null,
+      gridW:20,
+      gridH:20,
+      iso:{ tileW:96, tileH:48, levelZ:24 },
+      terrain:new Map(),
+      props:[],
+      heroSpawnCells:new Set(),
+      enemySpawnCells:new Set(),
+      selectedPropId:null,
+      hoveredCell:null,
+      metrics:null
+    };
+
+    function deepClone(value){
+      return JSON.parse(JSON.stringify(value));
+    }
+
+    function makePropId(){
+      return `prop_${Date.now()}_${Math.random().toString(36).slice(2,8)}`;
+    }
+
+    function getTerrainKey(x,y){
+      return `${x}:${y}`;
+    }
+
+    function getTerrainHeight(x,y){
+      return state.terrain.get(getTerrainKey(x,y)) ?? 0;
+    }
+
+    function getIsoMetrics(){
+      const zoomScale = state.zoom;
+      const tileW = Math.round(state.iso.tileW * zoomScale);
+      const tileH = Math.round(state.iso.tileH * zoomScale);
+      const elevStep = Math.round(state.iso.levelZ * zoomScale);
+      const logicalWidth = Math.ceil((state.gridW + state.gridH) * (tileW / 2));
+      const logicalHeight = Math.ceil((state.gridW + state.gridH) * (tileH / 2));
+      const pad = Math.round(tileW * 0.9);
+      const width = Math.max(900, Math.ceil((state.gridW + state.gridH) * (tileW / 2) + pad * 2));
+      const height = Math.max(600, Math.ceil((state.gridW + state.gridH) * (tileH / 2) + (elevStep * 8) + pad * 2));
+      const originY = Math.round(140 + elevStep * 6);
+      const gridBottom = Math.round(originY + logicalHeight - tileH / 2);
+      const bgBottomOffset = Math.max(0, height - gridBottom);
+      return {
+        tileW, tileH, elevStep, logicalWidth, logicalHeight, pad, width, height, originY,
+        originX: Math.round(width / 2),
+        bgBottomOffset
+      };
+    }
+
+    function getIsoCellScreenPos(x,y,metrics=state.metrics){
+      const height = getTerrainHeight(x,y);
+      const centerX = metrics.originX + (x - y) * metrics.tileW / 2;
+      const centerY = metrics.originY + (x + y) * metrics.tileH / 2 - height * metrics.elevStep;
+      return {
+        centerX: Math.round(centerX),
+        centerY: Math.round(centerY),
+        left: Math.round(centerX - metrics.tileW / 2),
+        top: Math.round(centerY - metrics.tileH / 2),
+        heightPx: height * metrics.elevStep
+      };
+    }
+
+    function getScenePointerLocal(event){
+      const rect = gridCanvas.getBoundingClientRect();
+      return {
+        x:(event.clientX - rect.left) * (gridCanvas.width / rect.width),
+        y:(event.clientY - rect.top) * (gridCanvas.height / rect.height)
+      };
+    }
+
+    function getCellFromPointer(event){
+      const local = getScenePointerLocal(event);
+      const metrics = state.metrics;
+      const dx = local.x - metrics.originX;
+      const dy = local.y - metrics.originY;
+      const approxX = (dx / (metrics.tileW / 2) + dy / (metrics.tileH / 2)) / 2;
+      const approxY = (dy / (metrics.tileH / 2) - dx / (metrics.tileW / 2)) / 2;
+      let best = null;
+      const minX = Math.max(0, Math.floor(approxX) - 3);
+      const maxX = Math.min(state.gridW - 1, Math.ceil(approxX) + 3);
+      const minY = Math.max(0, Math.floor(approxY) - 3);
+      const maxY = Math.min(state.gridH - 1, Math.ceil(approxY) + 3);
+      for(let y=minY; y<=maxY; y++){
+        for(let x=minX; x<=maxX; x++){
+          const pos = getIsoCellScreenPos(x,y,metrics);
+          const nx = Math.abs((local.x - pos.centerX) / (metrics.tileW / 2));
+          const ny = Math.abs((local.y - pos.centerY) / (metrics.tileH / 2));
+          if(nx + ny > 1.02) continue;
+          const z = 20 + (x + y) * 20 + y + getTerrainHeight(x,y) * 4;
+          const score = nx + ny;
+          if(!best || z > best.z || (z === best.z && score < best.score)){
+            best = { x, y, z, score };
+          }
+        }
+      }
+      return best ? { x:best.x, y:best.y } : null;
+    }
+
+    function addZonesToCellSet(entries, cellSet, gridW, gridH){
+      const zones = Array.isArray(entries) ? entries : [];
+      zones.forEach(zone=>{
+        const zx = Number(zone?.x) || 0;
+        const zy = Number(zone?.y) || 0;
+        const zw = Math.max(1, Number(zone?.width) || 1);
+        const zh = Math.max(1, Number(zone?.height) || 1);
+        for(let y=zy; y<zy+zh; y++){
+          for(let x=zx; x<zx+zw; x++){
+            if(x>=0 && y>=0 && x<gridW && y<gridH) cellSet.add(`${x},${y}`);
+          }
+        }
+      });
+    }
+
+    function normalizeLoadedMap(raw){
+      const safe = deepClone(raw || {});
+      const gridW = Number(safe?.grid?.I) || 20;
+      const gridH = Number(safe?.grid?.J) || 20;
+      const iso = {
+        tileW: Number(safe?.iso?.tileW) || 96,
+        tileH: Number(safe?.iso?.tileH) || 48,
+        levelZ: Number(safe?.iso?.levelZ) || 24
+      };
+      const terrain = new Map();
+      (Array.isArray(safe.blocks) ? safe.blocks : []).forEach(block=>{
+        const x = Number(block.i);
+        const y = Number(block.j);
+        const h = Number(block.h) || 0;
+        const key = getTerrainKey(x,y);
+        terrain.set(key, Math.max(h, terrain.get(key) ?? -Infinity));
+      });
+      const props = (Array.isArray(safe.props) ? safe.props : []).map(prop=>({
+        ...prop,
+        id: makePropId(),
+        x: Number(prop.i ?? prop.x ?? 0),
+        y: Number(prop.j ?? prop.y ?? 0),
+        visualH: Number(prop.visualH) || 13,
+        blocksMove: prop.blocksMove !== false,
+        blocksSight: prop.blocksSight !== false,
+        fadeWhenBehind: prop.fadeWhenBehind !== false,
+        preset: String(prop.preset || inferPresetFromAsset(prop.asset || "")),
+        shape: String(prop.shape || inferShapeFromAsset(prop.asset || ""))
+      }));
+      const heroSpawnCells = new Set();
+      const enemySpawnCells = new Set();
+      addZonesToCellSet(safe?.spawnZones?.heroes || safe?.spawnZones?.hero || safe?.spawnZones?.players || safe?.spawnZones?.allies, heroSpawnCells, gridW, gridH);
+      addZonesToCellSet(safe?.spawnZones?.mobs || safe?.spawnZones?.mob || safe?.spawnZones?.enemies || safe?.spawnZones?.monsters, enemySpawnCells, gridW, gridH);
+      return { raw:safe, gridW, gridH, iso, terrain, props, heroSpawnCells, enemySpawnCells };
+    }
+
+    function inferShapeFromAsset(asset){
+      const lower = String(asset || "").toLowerCase();
+      if(lower.includes("tree")) return "tree";
+      if(lower.includes("stone") || lower.includes("rock")) return "rock";
+      return "misc";
+    }
+
+    function inferPresetFromAsset(asset){
+      const lower = String(asset || "").toLowerCase();
+      if(lower.includes("tree")) return "tree_oak";
+      if(lower.includes("water_rock")) return "water_rock";
+      if(lower.includes("stone") || lower.includes("rock")) return "rock_large";
+      return "misc";
+    }
+
+    function applyMapToState(normalized, mapName="map_importee"){
+      state.rawMap = normalized.raw;
+      state.initialMap = deepClone(normalized.raw);
+      state.mapName = mapName;
+      state.gridW = normalized.gridW;
+      state.gridH = normalized.gridH;
+      state.iso = normalized.iso;
+      state.terrain = normalized.terrain;
+      state.props = normalized.props;
+      state.heroSpawnCells = normalized.heroSpawnCells;
+      state.enemySpawnCells = normalized.enemySpawnCells || new Set();
+      state.selectedPropId = null;
+      state.metrics = getIsoMetrics();
+      renderAll();
+      updateStatus(`Map chargée: ${mapName}`);
+      persistState();
+    }
+
+    function updateStatus(text){
+      statusText.textContent = text;
+    }
+
+    function setTool(tool){
+      state.tool = tool;
+      toolBadge.textContent = ({
+        "select":"Sélection",
+        "add":"Ajouter prop",
+        "erase":"Effacer",
+        "hero-spawn":"Spawn héros",
+        "mob-spawn":"Spawn ennemis"
+      })[tool] || tool;
+      document.querySelectorAll("[data-tool]").forEach(btn=>btn.classList.toggle("active", btn.dataset.tool === tool));
+    }
+
+    function setSelectedAsset(asset){
+      state.selectedAsset = asset;
+      document.querySelectorAll(".asset-btn").forEach(btn=>btn.classList.toggle("active", btn.dataset.asset === asset.asset));
+    }
+
+    function getSelectedProp(){
+      return state.props.find(prop=>prop.id === state.selectedPropId) || null;
+    }
+
+    function setSelectedProp(id){
+      state.selectedPropId = id || null;
+      syncSelectionForm();
+      renderProps();
+      renderGrid();
+    }
+
+    function syncSelectionForm(){
+      const prop = getSelectedProp();
+      if(!prop){
+        selectionInfo.textContent = "Aucun prop sélectionné.";
+        presetInput.value = "";
+        shapeSelect.value = "tree";
+        visualHInput.value = 13;
+        blocksMoveInput.checked = true;
+        blocksSightInput.checked = true;
+        fadeBehindInput.checked = true;
+        return;
+      }
+      selectionInfo.textContent = `${prop.asset || "prop"} en i${prop.x}, j${prop.y}`;
+      presetInput.value = prop.preset || "";
+      shapeSelect.value = prop.shape || "misc";
+      visualHInput.value = prop.visualH || 13;
+      blocksMoveInput.checked = prop.blocksMove !== false;
+      blocksSightInput.checked = prop.blocksSight !== false;
+      fadeBehindInput.checked = prop.fadeWhenBehind !== false;
+    }
+
+    function persistState(){
+      if(!state.rawMap) return;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        rawMap: buildExportMapObject(),
+        mapName: state.mapName,
+        bgPath: state.bgPath,
+        zoom: Number(zoomInput.value) || 100
+      }));
+    }
+
+    function restoreState(){
+      try{
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if(!raw?.rawMap) return false;
+        bgPathInput.value = raw.bgPath || DEFAULT_BG_PATH;
+        state.bgPath = bgPathInput.value;
+        zoomInput.value = String(raw.zoom || 100);
+        state.zoom = (Number(zoomInput.value) || 100) / 100;
+        applyMapToState(normalizeLoadedMap(raw.rawMap), raw.mapName || "map_sauvegardee");
+        return true;
+      }catch(_){
+        return false;
+      }
+    }
+
+    function buildPropSpritePath(prop){
+      const sprite = String(prop.sprite || "").trim();
+      const asset = String(prop.asset || "").trim();
+      if(sprite) return sprite.startsWith("images/") ? sprite : `images/${asset || sprite.replace(/^Props\//,"")}`;
+      if(asset) return `images/${asset}`;
+      return "";
+    }
+
+    function getPropDrawHeight(prop){
+      const metrics = state.metrics;
+      const scaleMul = String(prop.asset || "").includes("Stone A15_W") ? 0.5 : 1;
+      return Math.max(metrics.tileH * 1.8, (Number(prop.visualH) || 13) * metrics.elevStep + metrics.tileH * 0.8) * scaleMul;
+    }
+
+    function isTreeProp(prop){
+      return String(prop.shape || "").toLowerCase() === "tree" || String(prop.asset || "").toLowerCase().includes("tree");
+    }
+
+    function renderProps(){
+      propsLayer.innerHTML = "";
+      const metrics = state.metrics;
+      const ordered = state.props.slice().sort((a,b)=>((a.x+a.y) - (b.x+b.y)) || (a.y-b.y) || (a.x-b.x));
+      ordered.forEach(prop=>{
+        const pos = getIsoCellScreenPos(prop.x, prop.y, metrics);
+        const drawHeight = getPropDrawHeight(prop);
+        const node = document.createElement("button");
+        node.type = "button";
+        node.className = "prop-node";
+        if(prop.id === state.selectedPropId) node.classList.add("selected");
+        node.style.left = `${pos.left + metrics.tileW / 2}px`;
+        node.style.top = `${pos.top + metrics.tileH + (isTreeProp(prop) ? (metrics.tileH / 2) : 0)}px`;
+        node.style.height = `${drawHeight}px`;
+        node.style.zIndex = String(200 + (prop.x + prop.y) * 10 + prop.y + getTerrainHeight(prop.x, prop.y) * 4);
+        node.title = `${prop.asset || "prop"} · i${prop.x}, j${prop.y}`;
+        node.dataset.id = prop.id;
+        const img = document.createElement("img");
+        img.alt = prop.asset || "prop";
+        img.src = buildPropSpritePath(prop);
+        node.appendChild(img);
+        node.addEventListener("click", event=>{
+          event.stopPropagation();
+          setSelectedProp(prop.id);
+          if(state.tool === "erase"){
+            deleteSelectedProp();
+          }else{
+            updateStatus(`Prop sélectionné: ${prop.asset || "prop"} · clique une autre case pour le déplacer.`);
+          }
+        });
+        propsLayer.appendChild(node);
+      });
+    }
+
+    function drawDiamond(ctx,left,top,w,h,stroke,fill=null,lineWidth=1){
+      ctx.beginPath();
+      ctx.moveTo(left + w / 2, top);
+      ctx.lineTo(left + w, top + h / 2);
+      ctx.lineTo(left + w / 2, top + h);
+      ctx.lineTo(left, top + h / 2);
+      ctx.closePath();
+      if(fill){
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      ctx.lineWidth = lineWidth;
+      ctx.strokeStyle = stroke;
+      ctx.stroke();
+    }
+
+    function renderGrid(){
+      const metrics = state.metrics;
+      const ctx = gridCanvas.getContext("2d");
+      gridCanvas.width = metrics.width;
+      gridCanvas.height = metrics.height;
+      ctx.clearRect(0,0,metrics.width,metrics.height);
+
+      for(let y=0; y<state.gridH; y++){
+        for(let x=0; x<state.gridW; x++){
+          const pos = getIsoCellScreenPos(x,y,metrics);
+          const key = `${x},${y}`;
+          const hasHeroSpawn = state.heroSpawnCells.has(key);
+          const hasEnemySpawn = state.enemySpawnCells.has(key);
+          const isHover = state.hoveredCell && state.hoveredCell.x === x && state.hoveredCell.y === y;
+          const selectedProp = getSelectedProp();
+          const isSelectedPropCell = !!(selectedProp && selectedProp.x === x && selectedProp.y === y);
+          let fill = null;
+          let stroke = "rgba(255,255,255,0.18)";
+          let lineWidth = 1.2;
+          if(hasHeroSpawn){
+            fill = "rgba(90,200,255,0.16)";
+            stroke = "rgba(90,200,255,0.72)";
+            lineWidth = 1.8;
+          }
+          if(hasEnemySpawn){
+            fill = "rgba(255,122,85,0.18)";
+            stroke = "rgba(255,122,85,0.82)";
+            lineWidth = 1.8;
+          }
+          if(hasHeroSpawn && hasEnemySpawn){
+            fill = "rgba(206,132,255,0.20)";
+            stroke = "rgba(244,184,255,0.88)";
+            lineWidth = 2;
+          }
+          if(isSelectedPropCell){
+            fill = "rgba(246,162,74,0.14)";
+            stroke = "rgba(246,162,74,0.88)";
+            lineWidth = 2.2;
+          }
+          if(isHover){
+            fill = state.tool === "hero-spawn"
+              ? "rgba(90,200,255,0.22)"
+              : state.tool === "mob-spawn"
+              ? "rgba(255,122,85,0.24)"
+              : "rgba(255,216,120,0.16)";
+            stroke = state.tool === "hero-spawn"
+              ? "rgba(90,200,255,0.9)"
+              : state.tool === "mob-spawn"
+              ? "rgba(255,122,85,0.94)"
+              : "rgba(255,216,120,0.92)";
+            lineWidth = 2.2;
+          }
+          drawDiamond(ctx, pos.left, pos.top, metrics.tileW, metrics.tileH, stroke, fill, lineWidth);
+        }
+      }
+    }
+
+    function renderBackground(){
+      const metrics = state.metrics;
+      scene.style.width = `${metrics.width}px`;
+      scene.style.height = `${metrics.height}px`;
+      sceneBg.src = state.bgPath;
+      sceneBg.style.width = `${metrics.logicalWidth}px`;
+      sceneBg.style.bottom = `${metrics.bgBottomOffset}px`;
+    }
+
+    function renderAll(){
+      state.metrics = getIsoMetrics();
+      renderBackground();
+      renderProps();
+      renderGrid();
+      syncSelectionForm();
+      mapBadge.textContent = state.mapName || "Aucune map";
+    }
+
+    function findPropAtCell(x,y){
+      return state.props.find(prop=>prop.x === x && prop.y === y) || null;
+    }
+
+    function addPropAtCell(x,y){
+      const base = state.selectedAsset || PROP_LIBRARY[0];
+      const prop = {
+        id: makePropId(),
+        i: x,
+        j: y,
+        x,
+        y,
+        preset: base.preset,
+        sprite: base.sprite,
+        asset: base.asset,
+        z: 0,
+        visualH: base.visualH,
+        footprint: "1x1",
+        blocksMove: base.blocksMove,
+        blocksSight: base.blocksSight,
+        fadeWhenBehind: base.fadeWhenBehind,
+        shape: base.shape
+      };
+      state.props.push(prop);
+      setSelectedProp(prop.id);
+      renderAll();
+      persistState();
+      updateStatus(`Prop ajouté en i${x}, j${y}.`);
+    }
+
+    function moveSelectedPropTo(x,y){
+      const prop = getSelectedProp();
+      if(!prop) return;
+      prop.x = x;
+      prop.y = y;
+      prop.i = x;
+      prop.j = y;
+      renderAll();
+      persistState();
+      updateStatus(`Prop déplacé en i${x}, j${y}.`);
+    }
+
+    function deleteSelectedProp(){
+      if(!state.selectedPropId) return;
+      state.props = state.props.filter(prop=>prop.id !== state.selectedPropId);
+      state.selectedPropId = null;
+      renderAll();
+      persistState();
+      updateStatus("Prop supprimé.");
+    }
+
+    function toggleHeroSpawnCell(x,y){
+      const key = `${x},${y}`;
+      if(state.heroSpawnCells.has(key)) state.heroSpawnCells.delete(key);
+      else state.heroSpawnCells.add(key);
+      renderGrid();
+      persistState();
+      updateStatus(`Spawn héros ${state.heroSpawnCells.has(key) ? "ajouté" : "retiré"} en i${x}, j${y}.`);
+    }
+
+    function toggleEnemySpawnCell(x,y){
+      const key = `${x},${y}`;
+      if(state.enemySpawnCells.has(key)) state.enemySpawnCells.delete(key);
+      else state.enemySpawnCells.add(key);
+      renderGrid();
+      persistState();
+      updateStatus(`Spawn ennemi ${state.enemySpawnCells.has(key) ? "ajouté" : "retiré"} en i${x}, j${y}.`);
+    }
+
+    function compactCellsToRectangles(cellSet){
+      const cells = new Set(cellSet);
+      const rects = [];
+      while(cells.size){
+        const first = [...cells][0];
+        const [startX, startY] = first.split(",").map(Number);
+        let width = 1;
+        while(cells.has(`${startX + width},${startY}`)) width++;
+        let height = 1;
+        let canGrow = true;
+        while(canGrow){
+          for(let dx=0; dx<width; dx++){
+            if(!cells.has(`${startX + dx},${startY + height}`)){
+              canGrow = false;
+              break;
+            }
+          }
+          if(canGrow) height++;
+        }
+        for(let dy=0; dy<height; dy++){
+          for(let dx=0; dx<width; dx++){
+            cells.delete(`${startX + dx},${startY + dy}`);
+          }
+        }
+        rects.push({ x:startX, y:startY, width, height });
+      }
+      return rects;
+    }
+
+    function buildExportMapObject(){
+      const raw = deepClone(state.rawMap || {});
+      raw.iso = { ...raw.iso, ...state.iso };
+      raw.grid = { ...(raw.grid || {}), I:state.gridW, J:state.gridH };
+      raw.props = state.props.map(({id,x,y,...prop})=>({
+        ...prop,
+        i:x,
+        j:y
+      }));
+      raw.spawnZones = {
+        ...(raw.spawnZones || {}),
+        heroes: compactCellsToRectangles(state.heroSpawnCells),
+        mobs: compactCellsToRectangles(state.enemySpawnCells)
+      };
+      return raw;
+    }
+
+    function exportCurrentMap(){
+      const json = JSON.stringify(buildExportMapObject(), null, 2);
+      exportTextarea.value = json;
+      return json;
+    }
+
+    async function copyExport(){
+      const json = exportCurrentMap();
+      try{
+        await navigator.clipboard.writeText(json);
+        updateStatus("JSON copié dans le presse-papiers.");
+      }catch(_){
+        exportTextarea.focus();
+        exportTextarea.select();
+        updateStatus("JSON prêt dans la zone d'export.");
+      }
+    }
+
+    async function loadMapFromUrl(url, mapName="rift_canyon_alpha"){
+      const res = await fetch(url);
+      if(!res.ok) throw new Error(`HTTP ${res.status}`);
+      const raw = await res.json();
+      applyMapToState(normalizeLoadedMap(raw), mapName);
+    }
+
+    async function loadDefaultMap(){
+      try{
+        await loadMapFromUrl(DEFAULT_MAP_URL, "rift_canyon_alpha");
+      }catch(_){
+        updateStatus("Chargement direct bloqué. Importe le JSON de la map ou colle-le.");
+      }
+    }
+
+    function loadMapFromText(rawText, mapName="map_collee"){
+      const parsed = JSON.parse(rawText);
+      applyMapToState(normalizeLoadedMap(parsed), mapName);
+    }
+
+    function resetToInitialMap(){
+      if(!state.initialMap) return;
+      applyMapToState(normalizeLoadedMap(state.initialMap), state.mapName || "map_chargee");
+      updateStatus("Retour à la version chargée.");
+    }
+
+    function handleCanvasClick(event){
+      if(!state.rawMap) return;
+      const cell = getCellFromPointer(event);
+      if(!cell) return;
+      const existingProp = findPropAtCell(cell.x, cell.y);
+      if(state.tool === "hero-spawn"){
+        toggleHeroSpawnCell(cell.x, cell.y);
+        return;
+      }
+      if(state.tool === "mob-spawn"){
+        toggleEnemySpawnCell(cell.x, cell.y);
+        return;
+      }
+      if(state.tool === "erase"){
+        if(existingProp){
+          setSelectedProp(existingProp.id);
+          deleteSelectedProp();
+        }
+        return;
+      }
+      if(state.tool === "add"){
+        if(existingProp){
+          setSelectedProp(existingProp.id);
+          updateStatus("Un prop existe déjà ici. Déplace-le ou efface-le.");
+          return;
+        }
+        addPropAtCell(cell.x, cell.y);
+        return;
+      }
+      if(existingProp){
+        setSelectedProp(existingProp.id);
+        updateStatus(`Prop sélectionné en i${cell.x}, j${cell.y}.`);
+        return;
+      }
+      if(state.selectedPropId){
+        moveSelectedPropTo(cell.x, cell.y);
+      }else{
+        updateStatus(`Case i${cell.x}, j${cell.y}. Sélectionne un prop puis reclique pour le déplacer.`);
+      }
+    }
+
+    function handleCanvasMove(event){
+      if(!state.rawMap) return;
+      state.hoveredCell = getCellFromPointer(event);
+      if(state.hoveredCell){
+        coordBadge.textContent = `i${state.hoveredCell.x}, j${state.hoveredCell.y}`;
+      }else{
+        coordBadge.textContent = "Hors grille";
+      }
+      renderGrid();
+    }
+
+    function handleCanvasLeave(){
+      state.hoveredCell = null;
+      coordBadge.textContent = "Aucune case";
+      renderGrid();
+    }
+
+    function wireSelectionForm(){
+      presetInput.addEventListener("input", ()=>{
+        const prop = getSelectedProp();
+        if(!prop) return;
+        prop.preset = presetInput.value.trim();
+        persistState();
+      });
+      shapeSelect.addEventListener("change", ()=>{
+        const prop = getSelectedProp();
+        if(!prop) return;
+        prop.shape = shapeSelect.value;
+        renderAll();
+        persistState();
+      });
+      visualHInput.addEventListener("input", ()=>{
+        const prop = getSelectedProp();
+        if(!prop) return;
+        prop.visualH = Math.max(1, Number(visualHInput.value) || 13);
+        renderProps();
+        persistState();
+      });
+      blocksMoveInput.addEventListener("change", ()=>{
+        const prop = getSelectedProp();
+        if(!prop) return;
+        prop.blocksMove = blocksMoveInput.checked;
+        persistState();
+      });
+      blocksSightInput.addEventListener("change", ()=>{
+        const prop = getSelectedProp();
+        if(!prop) return;
+        prop.blocksSight = blocksSightInput.checked;
+        persistState();
+      });
+      fadeBehindInput.addEventListener("change", ()=>{
+        const prop = getSelectedProp();
+        if(!prop) return;
+        prop.fadeWhenBehind = fadeBehindInput.checked;
+        persistState();
+      });
+    }
+
+    function buildPalette(){
+      assetPalette.innerHTML = "";
+      PROP_LIBRARY.forEach(asset=>{
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "asset-btn";
+        btn.dataset.asset = asset.asset;
+        btn.innerHTML = `
+          <div class="asset-thumb"><img src="images/${asset.asset}" alt="${asset.asset}"></div>
+          <div class="asset-name">${asset.asset}</div>
+        `;
+        btn.addEventListener("click", ()=>{
+          setSelectedAsset(asset);
+          updateStatus(`${asset.asset} sélectionné pour ajout.`);
+        });
+        assetPalette.appendChild(btn);
+      });
+      setSelectedAsset(state.selectedAsset);
+    }
+
+    document.getElementById("loadDefaultBtn").addEventListener("click", loadDefaultMap);
+    document.getElementById("importJsonBtn").addEventListener("click", ()=>{
+      const value = importTextarea.value.trim();
+      if(!value) return;
+      try{
+        loadMapFromText(value, "map_collee");
+      }catch(err){
+        updateStatus(`JSON invalide: ${err.message}`);
+      }
+    });
+    mapFileInput.addEventListener("change", async event=>{
+      const file = event.target.files?.[0];
+      if(!file) return;
+      const text = await file.text();
+      try{
+        loadMapFromText(text, file.name.replace(/\.json$/i, ""));
+      }catch(err){
+        updateStatus(`JSON invalide: ${err.message}`);
+      }
+    });
+    document.getElementById("resetBtn").addEventListener("click", resetToInitialMap);
+    document.getElementById("exportFullBtn").addEventListener("click", ()=>{
+      exportCurrentMap();
+      updateStatus("JSON complet exporté.");
+    });
+    document.getElementById("copyExportBtn").addEventListener("click", copyExport);
+    document.getElementById("deletePropBtn").addEventListener("click", deleteSelectedProp);
+    document.getElementById("duplicatePropBtn").addEventListener("click", ()=>{
+      const prop = getSelectedProp();
+      if(!prop) return;
+      const copy = { ...deepClone(prop), id:makePropId(), x:Math.min(state.gridW - 1, prop.x + 1), y:prop.y, i:Math.min(state.gridW - 1, prop.x + 1), j:prop.y };
+      state.props.push(copy);
+      setSelectedProp(copy.id);
+      renderAll();
+      persistState();
+      updateStatus("Prop dupliqué.");
+    });
+    bgPathInput.addEventListener("input", ()=>{
+      state.bgPath = bgPathInput.value.trim() || DEFAULT_BG_PATH;
+      renderBackground();
+      persistState();
+    });
+    zoomInput.addEventListener("input", ()=>{
+      state.zoom = (Number(zoomInput.value) || 100) / 100;
+      renderAll();
+      persistState();
+    });
+    document.querySelectorAll("[data-tool]").forEach(btn=>{
+      btn.addEventListener("click", ()=>setTool(btn.dataset.tool));
+    });
+
+    gridCanvas.addEventListener("click", handleCanvasClick);
+    gridCanvas.addEventListener("mousemove", handleCanvasMove);
+    gridCanvas.addEventListener("mouseleave", handleCanvasLeave);
+
+    document.addEventListener("keydown", event=>{
+      if(event.key === "Delete" || event.key === "Backspace"){
+        const tag = document.activeElement?.tagName;
+        if(tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+        deleteSelectedProp();
+      }
+      if(event.key.toLowerCase() === "v") setTool("select");
+      if(event.key.toLowerCase() === "a") setTool("add");
+      if(event.key.toLowerCase() === "x") setTool("erase");
+      if(event.key.toLowerCase() === "h") setTool("hero-spawn");
+      if(event.key.toLowerCase() === "m") setTool("mob-spawn");
+    });
+
+    buildPalette();
+    wireSelectionForm();
+    state.bgPath = DEFAULT_BG_PATH;
+    bgPathInput.value = DEFAULT_BG_PATH;
+    setTool("select");
+    if(!restoreState()){
+      loadDefaultMap();
+    }
+  </script>
+</body>
+</html>

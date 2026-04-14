@@ -1,0 +1,11 @@
+{
+  "version": 1,
+  "defaultMap": "rift_canyon_alpha",
+  "maps": [
+    {
+      "id": "rift_canyon_alpha",
+      "label": "Rift Canyon Alpha",
+      "file": "maps/rift_canyon_alpha.json"
+    }
+  ]
+}
